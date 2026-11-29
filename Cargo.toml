@@ -1,0 +1,23 @@
+[package]
+name = "cosmic-clip"
+version = "0.1.0"
+edition = "2021"
+description = "Historique de presse-papiers rapide pour COSMIC / Wayland (layer-shell)"
+license = "MIT"
+
+[dependencies]
+gtk4 = { version = "0.9", features = ["v4_8"] }
+gtk4-layer-shell = "0.4"
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+async-channel = "2"
+anyhow = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
