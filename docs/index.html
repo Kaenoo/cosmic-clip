@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>cosmic-clip — Gestionnaire de presse-papiers pour COSMIC (Wayland)</title>
+    <meta name="description" content="Un gestionnaire d'historique de presse-papiers ultra-rapide en Rust pour COSMIC (Wayland), inspiré de Win + V. Daemon résident et popup GTK4 layer-shell instantanée.">
+    <meta name="theme-color" content="#040b07">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="stylesheet" href="./css/styles.css">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="cosmic-clip — Presse-papiers instantané pour COSMIC (Wayland)">
+    <meta property="og:description" content="Binaire unique en Rust, daemon résident léger et popup GTK4 + layer-shell maintenue prête en mémoire.">
+    <meta property="og:url" content="https://kaenoo.github.io/cosmic-clip/">
+    <meta property="og:image" content="https://kaenoo.github.io/cosmic-clip/assets/screenshot.png">
+    <link rel="canonical" href="https://kaenoo.github.io/cosmic-clip/">
+</head>
+
+<body class="min-h-dvh flex flex-col">
+
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-signal focus:px-4 focus:py-2 focus:text-ink">
+        Aller au contenu principal
+    </a>
+
+    <!-- ===== Header ===== -->
+    <header id="site-header" class="sticky top-0 z-40 border-b border-transparent transition-all duration-300">
+        <div class="container-page flex items-center justify-between py-4">
+            <a href="https://kaenoo.github.io/" class="group flex items-center gap-3" aria-label="Kaenoo — retour au portfolio">
+                <img src="./favicon.svg" alt="" class="h-9 w-9 transition-transform duration-300 group-hover:rotate-6">
+                <span class="font-mono text-lg font-bold tracking-tight text-frost">
+                    Kaenoo<span class="text-signal">.</span>
+                </span>
+            </a>
+
+            <nav class="hidden items-center gap-7 md:flex" aria-label="Navigation de la page">
+                <a href="#fonctionnalites" class="text-sm text-mist transition-colors duration-200 hover:text-signal">Fonctionnalités</a>
+                <a href="#workflow" class="text-sm text-mist transition-colors duration-200 hover:text-signal">Workflow</a>
+                <a href="#architecture" class="text-sm text-mist transition-colors duration-200 hover:text-signal">Stack</a>
+                <a href="#installation" class="text-sm text-mist transition-colors duration-200 hover:text-signal">Installation</a>
+                <a href="https://kaenoo.github.io/myProjects.html" class="font-mono text-sm text-signal transition-colors duration-200 hover:text-signal-2">← Projets</a>
+            </nav>
+
+            <button id="menu-toggle" class="flex h-10 w-10 items-center justify-center rounded-xl border border-line text-signal md:hidden"
+                aria-expanded="false" aria-controls="mobile-menu" aria-label="Ouvrir le menu">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"></path>
+                </svg>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden border-t border-line bg-ink/95 backdrop-blur md:hidden">
+            <nav class="container-page flex flex-col gap-1 py-4" aria-label="Navigation mobile">
+                <a href="#fonctionnalites" class="rounded-lg px-3 py-2 font-mono text-sm text-mist transition-colors hover:text-signal">Fonctionnalités</a>
+                <a href="#workflow" class="rounded-lg px-3 py-2 font-mono text-sm text-mist transition-colors hover:text-signal">Workflow</a>
+                <a href="#architecture" class="rounded-lg px-3 py-2 font-mono text-sm text-mist transition-colors hover:text-signal">Stack &amp; Architecture</a>
+                <a href="#installation" class="rounded-lg px-3 py-2 font-mono text-sm text-mist transition-colors hover:text-signal">Installation</a>
+                <a href="https://kaenoo.github.io/myProjects.html" class="rounded-lg px-3 py-2 font-mono text-sm text-signal">← Retour aux projets</a>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main" class="flex-1">
+
+        <!-- ===== Hero ===== -->
+        <section class="relative overflow-hidden">
+            <div class="pointer-events-none absolute inset-0 bg-grid opacity-30" aria-hidden="true"></div>
+            <div class="container-page relative grid items-center gap-12 pt-14 pb-20 lg:grid-cols-12 lg:pt-20 lg:pb-28">
+                <div class="lg:col-span-7">
+                    <div class="animate-fade-up flex flex-wrap items-center gap-3">
+                        <span class="font-mono text-sm text-signal">// wayland · cosmic · rust</span>
+                        <span class="chip">MIT</span>
+                        <span class="chip">Rust 1.88+</span>
+                    </div>
+
+                    <h1 class="animate-fade-up mt-5 text-4xl font-bold tracking-tight text-frost [animation-delay:80ms] sm:text-5xl lg:text-6xl">
+                        cosmic-clip<span class="text-signal">.</span>
+                    </h1>
+                    <p class="animate-fade-up mt-3 font-mono text-base text-signal-2/90 [animation-delay:120ms]">
+                        Historique de presse-papiers instantané pour COSMIC (Wayland), inspiré de Win + V.
+                    </p>
+                    <p class="animate-fade-up mt-5 max-w-xl text-base leading-relaxed text-mist [animation-delay:160ms] sm:text-lg">
+                        Un binaire unique en Rust avec daemon résident <code class="rounded bg-ink-3 px-1.5 py-0.5 font-mono text-sm text-frost">systemd --user</code>
+                        et popup GTK4 + <code class="rounded bg-ink-3 px-1.5 py-0.5 font-mono text-sm text-frost">layer-shell</code> maintenue prête en mémoire
+                        pour apparaître sans latence.
+                    </p>
+
+                    <div class="animate-fade-up mt-8 flex flex-wrap items-center gap-4 [animation-delay:220ms]">
+                        <a href="https://github.com/Kaenoo/cosmic-clip" target="_blank" rel="noopener" class="btn-primary !px-6 !py-3">
+                            Voir sur GitHub
+                            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+                            </svg>
+                        </a>
+                        <a href="#installation" class="btn-ghost !px-6 !py-3">Installation rapide</a>
+                    </div>
+
+                    <dl class="animate-fade-up mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6 [animation-delay:280ms]">
+                        <div>
+                            <dt class="font-mono text-xs text-mist">Raccourci</dt>
+                            <dd class="mt-1 font-mono text-lg font-bold text-signal">Super + V</dd>
+                        </div>
+                        <div>
+                            <dt class="font-mono text-xs text-mist">Déduplication</dt>
+                            <dd class="mt-1 font-mono text-lg font-bold text-frost">SHA-256</dd>
+                        </div>
+                        <div>
+                            <dt class="font-mono text-xs text-mist">Stockage local</dt>
+                            <dd class="mt-1 font-mono text-lg font-bold text-frost">SQLite 0700</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Hero Visual -->
+                <div class="animate-fade-in relative lg:col-span-5 [animation-delay:180ms]">
+                    <div class="glow absolute -inset-4 rounded-3xl opacity-50 blur-2xl" aria-hidden="true"></div>
+                    <figure class="relative overflow-hidden rounded-2xl border border-line-2 bg-ink-2/90 p-3 shadow-2xl">
+                        <div class="mb-3 flex items-center justify-between border-b border-line pb-2.5 px-1">
+                            <div class="flex items-center gap-2" aria-hidden="true">
+                                <span class="h-2.5 w-2.5 rounded-full bg-line-2"></span>
+                                <span class="h-2.5 w-2.5 rounded-full bg-line-2"></span>
+                                <span class="h-2.5 w-2.5 rounded-full bg-signal/70"></span>
+                            </div>
+                            <span class="font-mono text-xs text-mist">layer-shell · popup</span>
+                            <kbd class="rounded border border-line-2 bg-ink-3 px-2 py-0.5 font-mono text-[11px] text-signal">Super + V</kbd>
+                        </div>
+                        <div class="overflow-hidden rounded-xl border border-line bg-ink">
+                            <img src="./assets/screenshot.png" alt="Aperçu de la popup cosmic-clip sous COSMIC Wayland"
+                                class="w-full h-auto object-cover" width="600" height="720">
+                        </div>
+                        <figcaption class="mt-3 flex items-center justify-between px-1 font-mono text-xs text-mist">
+                            <span>GTK4 + gtk4-layer-shell</span>
+                            <span class="text-signal">● daemon actif</span>
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Fonctionnalités clés (Bento Grid) ===== -->
+        <section id="fonctionnalites" class="container-page py-16 lg:py-24 reveal">
+            <p class="font-mono text-sm text-signal">// fonctionnalités</p>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight text-frost sm:text-4xl">
+                Pensé pour la vitesse et la confidentialité
+            </h2>
+            <p class="mt-4 max-w-2xl text-mist">
+                Chaque composant est conçu pour rester discret en arrière-plan tout en répondant instantanément au clavier.
+            </p>
+
+            <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <!-- Card 1 -->
+                <article class="card flex flex-col justify-between p-6 lg:col-span-2">
+                    <div>
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-line-2 bg-ink-3 text-signal" aria-hidden="true">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="mt-4 text-xl font-semibold text-frost">Ouverture instantanée</h3>
+                        <p class="mt-2 leading-relaxed text-mist">
+                            Le daemon tourne en arrière-plan via <code class="font-mono text-xs text-frost">systemd --user</code>
+                            et maintient la fenêtre GTK4 prête en mémoire. L'appel à <code class="font-mono text-xs text-frost">cosmic-clip toggle</code>
+                            passe par un socket Unix local pour un affichage immédiat.
+                        </p>
+                    </div>
+                    <div class="mt-5 flex flex-wrap gap-2">
+                        <span class="chip">systemd --user</span>
+                        <span class="chip">Socket Unix</span>
+                        <span class="chip">Zero cold start</span>
+                    </div>
+                </article>
+
+                <!-- Card 2 -->
+                <article class="card flex flex-col justify-between p-6">
+                    <div>
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-line-2 bg-ink-3 text-signal" aria-hidden="true">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="mt-4 text-xl font-semibold text-frost">Vie privée respectée</h3>
+                        <p class="mt-2 leading-relaxed text-mist">
+                            Ignore automatiquement les contenus marqués <code class="font-mono text-xs text-frost">x-kde-passwordManagerHint</code>
+                            (KeePassXC, Bitwarden, etc.). Base locale en permissions <code class="font-mono text-xs text-frost">0700</code>.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Card 3 -->
+                <article class="card flex flex-col justify-between p-6">
+                    <div>
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-line-2 bg-ink-3 text-signal" aria-hidden="true">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="mt-4 text-xl font-semibold text-frost">Recherche &amp; filtrage rapide</h3>
+                        <p class="mt-2 leading-relaxed text-mist">
+                            Filtrage en temps réel dès la saisie au clavier : recherche plein texte ou par mots-clés de type
+                            (<code class="font-mono text-xs text-frost">image</code>, <code class="font-mono text-xs text-frost">url</code>,
+                            <code class="font-mono text-xs text-frost">couleur</code>, <code class="font-mono text-xs text-frost">code</code>,
+                            <code class="font-mono text-xs text-frost">pin</code>).
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Card 4 -->
+                <article class="card flex flex-col justify-between p-6">
+                    <div>
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-line-2 bg-ink-3 text-signal" aria-hidden="true">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="mt-4 text-xl font-semibold text-frost">Texte, images &amp; couleurs</h3>
+                        <p class="mt-2 leading-relaxed text-mist">
+                            Pastilles d'aperçu pour les codes couleur, génération automatique des miniatures d'images
+                            (PNG, JPEG, WebP), déduplication SHA-256 et nettoyage des fichiers orphelins.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Card 5 -->
+                <article class="card flex flex-col justify-between p-6">
+                    <div>
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-line-2 bg-ink-3 text-signal" aria-hidden="true">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="mt-4 text-xl font-semibold text-frost">Épinglage &amp; collage auto</h3>
+                        <p class="mt-2 leading-relaxed text-mist">
+                            Épinglez vos entrées récurrentes (<kbd class="rounded border border-line bg-ink-3 px-1.5 py-0.5 font-mono text-xs text-frost">Ctrl + P</kbd>)
+                            pour les garder en tête malgré les purges. Collage automatique optionnel via <code class="font-mono text-xs text-frost">ydotool</code> ou <code class="font-mono text-xs text-frost">wtype</code>.
+                        </p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ===== Workflow & CLI ===== -->
+        <section id="workflow" class="container-page py-16 lg:py-24 reveal">
+            <p class="font-mono text-sm text-signal">// comment ça marche</p>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight text-frost sm:text-4xl">
+                Un flux pensé pour le clavier
+            </h2>
+
+            <!-- 3 steps -->
+            <ol class="mt-10 grid gap-6 md:grid-cols-3">
+                <li class="card p-6">
+                    <span class="font-mono text-xs font-bold text-signal">01 // ÉCOUTE</span>
+                    <h3 class="mt-3 text-lg font-semibold text-frost">Daemon résident</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-mist">
+                        Lancé avec la session graphique (<code class="font-mono text-xs text-frost">graphical-session.target</code>),
+                        il retrouve automatiquement le socket Wayland et enregistre chaque copie (texte jusqu'à 1 Mo, image jusqu'à 32 Mo).
+                    </p>
+                </li>
+                <li class="card p-6">
+                    <span class="font-mono text-xs font-bold text-signal">02 // INVOCATION</span>
+                    <h3 class="mt-3 text-lg font-semibold text-frost">Super + V via socket Unix</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-mist">
+                        Le raccourci COSMIC exécute <code class="font-mono text-xs text-frost">cosmic-clip toggle</code>.
+                        La popup layer-shell déjà chargée en mémoire s'affiche instantanément avec le focus sur la recherche.
+                    </p>
+                </li>
+                <li class="card p-6">
+                    <span class="font-mono text-xs font-bold text-signal">03 // SÉLECTION</span>
+                    <h3 class="mt-3 text-lg font-semibold text-frost">Filtrer, épingler, coller</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-mist">
+                        Tapez pour filtrer, naviguez avec <code class="font-mono text-xs text-frost">↑ / ↓</code>, puis
+                        validez avec <code class="font-mono text-xs text-frost">Entrée</code> pour remettre dans le presse-papiers
+                        (ou coller directement si <code class="font-mono text-xs text-frost">autopaste = true</code>).
+                    </p>
+                </li>
+            </ol>
+
+            <!-- CLI + Shortcuts -->
+            <div class="mt-8 grid gap-6 lg:grid-cols-2">
+                <div class="card p-6">
+                    <div class="mb-4 flex items-center justify-between">
+                        <span class="font-mono text-xs text-signal">// commandes CLI</span>
+                        <div class="flex gap-1.5" aria-hidden="true">
+                            <span class="h-2.5 w-2.5 rounded-full bg-line-2"></span>
+                            <span class="h-2.5 w-2.5 rounded-full bg-line-2"></span>
+                            <span class="h-2.5 w-2.5 rounded-full bg-signal/60"></span>
+                        </div>
+                    </div>
+                    <pre class="overflow-x-auto rounded-xl border border-line bg-ink p-4 font-mono text-xs leading-7 text-frost sm:text-sm"><code><span class="text-signal">cosmic-clip daemon</span>  <span class="text-mist"># Lance le service en arrière-plan</span>
+<span class="text-signal">cosmic-clip toggle</span>  <span class="text-mist"># Ouvre/ferme la popup (Super + V)</span>
+<span class="text-signal">cosmic-clip show</span>    <span class="text-mist"># Affiche la popup</span>
+<span class="text-signal">cosmic-clip hide</span>    <span class="text-mist"># Masque la popup</span>
+<span class="text-signal">cosmic-clip quit</span>    <span class="text-mist"># Arrête proprement le daemon</span></code></pre>
+                </div>
+
+                <div class="card p-6">
+                    <span class="font-mono text-xs text-signal">// raccourcis dans la popup</span>
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <tbody class="divide-y divide-line">
+                                <tr>
+                                    <td class="py-2.5 pr-4 font-mono text-xs text-signal">Saisie texte</td>
+                                    <td class="py-2.5 text-mist">Filtre instantané (<code class="font-mono text-xs text-frost">image</code>, <code class="font-mono text-xs text-frost">url</code>, <code class="font-mono text-xs text-frost">couleur</code>, <code class="font-mono text-xs text-frost">code</code>, <code class="font-mono text-xs text-frost">pin</code>)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 pr-4 font-mono text-xs text-signal">↑ / ↓</td>
+                                    <td class="py-2.5 text-mist">Naviguer dans l'historique</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 pr-4 font-mono text-xs text-signal">Entrée / Clic</td>
+                                    <td class="py-2.5 text-mist">Copier (et coller si <code class="font-mono text-xs text-frost">autopaste</code> est actif)</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 pr-4 font-mono text-xs text-signal">Ctrl + P</td>
+                                    <td class="py-2.5 text-mist">Épingler ou désépingler l'élément</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 pr-4 font-mono text-xs text-signal">Suppr</td>
+                                    <td class="py-2.5 text-mist">Supprimer l'élément sélectionné</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 pr-4 font-mono text-xs text-signal">Échap</td>
+                                    <td class="py-2.5 text-mist">Fermer la popup</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Stack technique & Architecture ===== -->
+        <section id="architecture" class="container-page py-16 lg:py-24 reveal">
+            <p class="font-mono text-sm text-signal">// stack &amp; architecture</p>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight text-frost sm:text-4xl">
+                Pourquoi GTK4 + layer-shell en Rust ?
+            </h2>
+
+            <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies utilisées">
+                <li class="chip">Rust 1.88+ (Edition 2021)</li>
+                <li class="chip">gtk4 0.9</li>
+                <li class="chip">gtk4-layer-shell 0.4</li>
+                <li class="chip">rusqlite 0.32 (SQLite embarqué)</li>
+                <li class="chip">sha2 0.10</li>
+                <li class="chip">image 0.25</li>
+                <li class="chip">serde + toml</li>
+                <li class="chip">async-channel</li>
+            </ul>
+
+            <div class="mt-8 grid gap-6 lg:grid-cols-12">
+                <div class="card p-6 lg:col-span-7">
+                    <h3 class="text-lg font-semibold text-frost">Choix technique : <span class="text-signal">gtk4-layer-shell</span> vs <span class="text-mist">libcosmic</span></h3>
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="border-b border-line font-mono text-xs text-mist">
+                                    <th class="pb-3 pr-4">Critère</th>
+                                    <th class="pb-3 pr-4 text-signal">gtk4 + layer-shell (Retenu)</th>
+                                    <th class="pb-3">libcosmic</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-line text-mist">
+                                <tr>
+                                    <td class="py-3 pr-4 font-medium text-frost">Stabilité des API</td>
+                                    <td class="py-3 pr-4">Crates publiées sur crates.io</td>
+                                    <td class="py-3">Dépendance git mouvante</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 font-medium text-frost">Layer-shell</td>
+                                    <td class="py-3 pr-4">Natif et mature</td>
+                                    <td class="py-3">Features instables</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 font-medium text-frost">Thème COSMIC</td>
+                                    <td class="py-3 pr-4">Suit auto / dark / light</td>
+                                    <td class="py-3">Intégration native complète</td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 pr-4 font-medium text-frost">Reproductibilité</td>
+                                    <td class="py-3 pr-4"><code class="font-mono text-xs text-frost">Cargo.lock</code> figé</td>
+                                    <td class="py-3">Dépend du commit exact</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card p-6 lg:col-span-5">
+                    <h3 class="text-lg font-semibold text-frost">Modules &amp; données locales</h3>
+                    <ul class="mt-4 space-y-3 font-mono text-xs text-mist">
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-signal">→</span>
+                            <span><strong class="text-frost">src/daemon.rs &amp; ipc.rs</strong> — Boucle Wayland, socket Unix et gestion du cycle de vie.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-signal">→</span>
+                            <span><strong class="text-frost">src/storage.rs</strong> — Base SQLite <code class="text-frost">~/.local/share/cosmic-clip/history.db</code> + dossiers <code class="text-frost">images/</code> et <code class="text-frost">thumbs/</code>.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-signal">→</span>
+                            <span><strong class="text-frost">src/ui.rs &amp; preview.rs</strong> — Popup GTK4, détection couleurs/URL/code et aperçus.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <span class="text-signal">→</span>
+                            <span><strong class="text-frost">src/config.rs</strong> — Configuration <code class="text-frost">~/.config/cosmic-clip/config.toml</code> (<code class="text-frost">max_entries</code>, thème, <code class="text-frost">autopaste</code>).</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== Installation ===== -->
+        <section id="installation" class="container-page py-16 lg:py-24 reveal">
+            <p class="font-mono text-sm text-signal">// démarrage rapide</p>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight text-frost sm:text-4xl">
+                Compiler et activer en 3 étapes
+            </h2>
+
+            <div class="mt-8 space-y-6">
+                <!-- Step 1: Dependencies with distro tabs -->
+                <div class="card p-6">
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <span class="font-mono text-xs text-signal">Étape 1</span>
+                            <h3 class="mt-1 text-lg font-semibold text-frost">Installer les dépendances système</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Distribution Linux">
+                            <button type="button" role="tab" aria-selected="true" data-tab="fedora"
+                                class="distro-tab btn-ghost !px-3 !py-1.5 !text-xs !bg-signal !text-ink !border-signal">Fedora</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="arch"
+                                class="distro-tab btn-ghost !px-3 !py-1.5 !text-xs">Arch Linux</button>
+                            <button type="button" role="tab" aria-selected="false" data-tab="ubuntu"
+                                class="distro-tab btn-ghost !px-3 !py-1.5 !text-xs">Pop!_OS / Ubuntu</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div data-panel="fedora" class="distro-panel relative">
+                            <pre class="overflow-x-auto rounded-xl border border-line bg-ink p-4 pr-24 font-mono text-xs leading-6 text-frost sm:text-sm"><code>sudo dnf install gcc pkgconf-pkg-config gtk4-devel gtk4-layer-shell-devel wl-clipboard</code></pre>
+                            <button type="button" class="copy-btn absolute right-3 top-3 rounded-lg border border-line-2 bg-ink-2 px-3 py-1 font-mono text-xs text-signal transition hover:border-signal hover:bg-signal/10"
+                                data-copy="sudo dnf install gcc pkgconf-pkg-config gtk4-devel gtk4-layer-shell-devel wl-clipboard">Copier</button>
+                        </div>
+
+                        <div data-panel="arch" class="distro-panel relative hidden">
+                            <pre class="overflow-x-auto rounded-xl border border-line bg-ink p-4 pr-24 font-mono text-xs leading-6 text-frost sm:text-sm"><code>sudo pacman -S base-devel gtk4 gtk4-layer-shell wl-clipboard</code></pre>
+                            <button type="button" class="copy-btn absolute right-3 top-3 rounded-lg border border-line-2 bg-ink-2 px-3 py-1 font-mono text-xs text-signal transition hover:border-signal hover:bg-signal/10"
+                                data-copy="sudo pacman -S base-devel gtk4 gtk4-layer-shell wl-clipboard">Copier</button>
+                        </div>
+
+                        <div data-panel="ubuntu" class="distro-panel relative hidden">
+                            <pre class="overflow-x-auto rounded-xl border border-line bg-ink p-4 pr-24 font-mono text-xs leading-6 text-frost sm:text-sm"><code>sudo apt update &amp;&amp; sudo apt install -y build-essential pkg-config git meson ninja-build \
+  libgtk-4-dev libwayland-dev wayland-protocols gobject-introspection \
+  libgirepository1.0-dev wl-clipboard
+
+git clone --depth 1 --branch v1.0.4 https://github.com/wmww/gtk4-layer-shell.git /tmp/gtk4-layer-shell
+cd /tmp/gtk4-layer-shell &amp;&amp; meson setup build -Dexamples=false -Ddocs=false -Dtests=false -Dvapi=false --prefix=/usr/local
+ninja -C build &amp;&amp; sudo ninja -C build install &amp;&amp; sudo ldconfig</code></pre>
+                            <button type="button" class="copy-btn absolute right-3 top-3 rounded-lg border border-line-2 bg-ink-2 px-3 py-1 font-mono text-xs text-signal transition hover:border-signal hover:bg-signal/10"
+                                data-copy="sudo apt update &amp;&amp; sudo apt install -y build-essential pkg-config git meson ninja-build libgtk-4-dev libwayland-dev wayland-protocols gobject-introspection libgirepository1.0-dev wl-clipboard">Copier</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Build -->
+                <div class="card p-6">
+                    <span class="font-mono text-xs text-signal">Étape 2</span>
+                    <h3 class="mt-1 text-lg font-semibold text-frost">Compiler et installer le binaire</h3>
+                    <div class="relative mt-4">
+                        <pre class="overflow-x-auto rounded-xl border border-line bg-ink p-4 pr-24 font-mono text-xs leading-6 text-frost sm:text-sm"><code>git clone https://github.com/Kaenoo/cosmic-clip.git
+cd cosmic-clip
+cargo build --release --locked
+install -Dm755 target/release/cosmic-clip ~/.local/bin/cosmic-clip</code></pre>
+                        <button type="button" class="copy-btn absolute right-3 top-3 rounded-lg border border-line-2 bg-ink-2 px-3 py-1 font-mono text-xs text-signal transition hover:border-signal hover:bg-signal/10"
+                            data-copy="git clone https://github.com/Kaenoo/cosmic-clip.git&#10;cd cosmic-clip&#10;cargo build --release --locked&#10;install -Dm755 target/release/cosmic-clip ~/.local/bin/cosmic-clip">Copier</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: Systemd + Shortcut -->
+                <div class="card p-6">
+                    <span class="font-mono text-xs text-signal">Étape 3</span>
+                    <h3 class="mt-1 text-lg font-semibold text-frost">Activer le service systemd et lier Super + V</h3>
+                    <div class="relative mt-4">
+                        <pre class="overflow-x-auto rounded-xl border border-line bg-ink p-4 pr-24 font-mono text-xs leading-6 text-frost sm:text-sm"><code>install -Dm644 contrib/cosmic-clip.service ~/.config/systemd/user/cosmic-clip.service
+systemctl --user daemon-reload
+systemctl --user enable --now cosmic-clip.service</code></pre>
+                        <button type="button" class="copy-btn absolute right-3 top-3 rounded-lg border border-line-2 bg-ink-2 px-3 py-1 font-mono text-xs text-signal transition hover:border-signal hover:bg-signal/10"
+                            data-copy="install -Dm644 contrib/cosmic-clip.service ~/.config/systemd/user/cosmic-clip.service&#10;systemctl --user daemon-reload&#10;systemctl --user enable --now cosmic-clip.service">Copier</button>
+                    </div>
+                    <p class="mt-4 text-sm text-mist">
+                        Dans <strong class="text-frost">Paramètres COSMIC → Clavier → Raccourcis personnalisés</strong>, liez
+                        <kbd class="rounded border border-line bg-ink-3 px-1.5 py-0.5 font-mono text-xs text-signal">Super + V</kbd>
+                        à la commande <code class="font-mono text-xs text-frost">/home/TON_UTILISATEUR/.local/bin/cosmic-clip toggle</code>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== CTA band ===== -->
+        <section class="container-page pb-20 lg:pb-28 reveal">
+            <div class="card relative overflow-hidden p-8 sm:p-12">
+                <div class="pointer-events-none absolute inset-0 bg-grid opacity-40" aria-hidden="true"></div>
+                <div class="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold tracking-tight text-frost sm:text-3xl">Prêt à l'essayer sur COSMIC ?</h2>
+                        <p class="mt-2 max-w-md text-mist">Code source complet, fichier de service systemd et guide d'autopaste sur GitHub.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="https://github.com/Kaenoo/cosmic-clip" target="_blank" rel="noopener" class="btn-primary !px-6 !py-3">
+                            Voir sur GitHub
+                        </a>
+                        <a href="https://kaenoo.github.io/myProjects.html" class="btn-ghost !px-6 !py-3">Tous mes projets</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== Footer ===== -->
+    <footer class="border-t border-line bg-ink-2/60">
+        <div class="container-page flex flex-col items-center justify-between gap-6 py-10 sm:flex-row">
+            <div class="flex items-center gap-3">
+                <img src="./favicon.svg" alt="" class="h-7 w-7">
+                <p class="font-mono text-sm text-mist">© <span id="year">2026</span> Kaenoo — cosmic-clip (MIT).</p>
+            </div>
+            <ul class="flex gap-8 font-mono text-sm">
+                <li><a href="https://kaenoo.github.io/" class="text-mist transition-colors hover:text-signal">Portfolio</a></li>
+                <li><a href="https://github.com/Kaenoo/cosmic-clip" target="_blank" rel="noopener" class="text-mist transition-colors hover:text-signal">GitHub</a></li>
+                <li><a href="https://kaenoo.github.io/myProjects.html" class="text-mist transition-colors hover:text-signal">Projets</a></li>
+            </ul>
+        </div>
+    </footer>
+
+    <script>
+        (() => {
+            "use strict";
+            // Reveal on scroll
+            const revealObserver = new IntersectionObserver(
+                (entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting) entry.target.classList.add("active");
+                    }
+                },
+                { threshold: 0.1 }
+            );
+            document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+            // Header scroll elevation
+            const header = document.getElementById("site-header");
+            const onScroll = () => {
+                if (!header) return;
+                if (window.scrollY > 8) {
+                    header.classList.add("border-line", "bg-ink/80", "backdrop-blur");
+                } else {
+                    header.classList.remove("border-line", "bg-ink/80", "backdrop-blur");
+                }
+            };
+            window.addEventListener("scroll", onScroll, { passive: true });
+            onScroll();
+
+            // Mobile menu
+            const toggle = document.getElementById("menu-toggle");
+            const mobileMenu = document.getElementById("mobile-menu");
+            if (toggle && mobileMenu) {
+                toggle.addEventListener("click", () => {
+                    const open = !mobileMenu.classList.toggle("hidden");
+                    toggle.setAttribute("aria-expanded", String(open));
+                });
+            }
+
+            // Footer year
+            const year = document.getElementById("year");
+            if (year) year.textContent = String(new Date().getFullYear());
+
+            // Distro tabs
+            const tabs = document.querySelectorAll(".distro-tab");
+            const panels = document.querySelectorAll(".distro-panel");
+            tabs.forEach((tab) => {
+                tab.addEventListener("click", () => {
+                    const target = tab.dataset.tab;
+                    tabs.forEach((t) => {
+                        const active = t.dataset.tab === target;
+                        t.setAttribute("aria-selected", String(active));
+                        t.classList.toggle("!bg-signal", active);
+                        t.classList.toggle("!text-ink", active);
+                        t.classList.toggle("!border-signal", active);
+                    });
+                    panels.forEach((p) => {
+                        p.classList.toggle("hidden", p.dataset.panel !== target);
+                    });
+                });
+            });
+
+            // Copy buttons
+            document.querySelectorAll(".copy-btn").forEach((btn) => {
+                btn.addEventListener("click", async () => {
+                    const text = btn.dataset.copy || "";
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        const prev = btn.textContent;
+                        btn.textContent = "Copié ✓";
+                        setTimeout(() => { btn.textContent = prev; }, 1600);
+                    } catch {
+                        btn.textContent = "Erreur";
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+
+</html>
